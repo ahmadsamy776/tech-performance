@@ -104,27 +104,37 @@ def run_tests():
 
     # 6. Multi-Tenant AI Chat & Order Capture
     print("\n[6/7] Testing Multi-Tenant AI Chat & Order Capture...")
-    # Query 1: Out of stock medicine inquiry (expects substitute suggestion)
+    # Query 1: Out of stock medicine inquiry (Augmentin is out_of_stock by default)
     chat1 = requests.post(f"{BASE_URL}/api/chat", json={
         "tenant_id": tenant_id,
-        "message": "عندكم بنادول إكسترا؟"
+        "message": "عندكم أوجمنتين 1 جم؟"
     })
     assert chat1.status_code == 200, f"Chat failed: {chat1.text}"
     reply1 = chat1.json()["reply"]
-    print(f"🤖 User: عندكم بنادول إكسترا؟")
+    print(f"🤖 User: عندكم أوجمنتين 1 جم؟")
     print(f"💡 Bot: {reply1}")
-    assert "أدول" in reply1 or "بديل" in reply1 or "Adol" in reply1 or "ناقص" in reply1, "Expected substitute in reply"
+    assert "كورام" in reply1 or "Curam" in reply1 or "بديل" in reply1 or "ناقص" in reply1, "Expected substitute in reply"
 
-    # Query 2: Customer places order with Egyptian phone number
+    # Query 2: In-stock inquiry
     chat2 = requests.post(f"{BASE_URL}/api/chat", json={
+        "tenant_id": tenant_id,
+        "message": "عندكم بنادول إكسترا؟"
+    })
+    assert chat2.status_code == 200, f"In-stock chat failed: {chat2.text}"
+    reply2 = chat2.json()["reply"]
+    print(f"\n🤖 User: عندكم بنادول إكسترا؟")
+    print(f"💡 Bot: {reply2}")
+
+    # Query 3: Customer places order with Egyptian phone number
+    chat3 = requests.post(f"{BASE_URL}/api/chat", json={
         "tenant_id": tenant_id,
         "message": "تمام عايز علبة أدول 500 ملغ عنواني في مدينتي ورقمي 01012345678"
     })
-    assert chat2.status_code == 200, f"Order chat failed: {chat2.text}"
-    reply2 = chat2.json()["reply"]
+    assert chat3.status_code == 200, f"Order chat failed: {chat3.text}"
+    reply3 = chat3.json()["reply"]
     print(f"\n🤖 User: تمام عايز علبة أدول 500 ملغ عنواني في مدينتي ورقمي 01012345678")
-    print(f"💡 Bot: {reply2}")
-    assert "01012345678" in reply2 or "تسجيل" in reply2, "Phone should be captured in reply"
+    print(f"💡 Bot: {reply3}")
+    assert "01012345678" in reply3 or "تسجيل" in reply3, "Phone should be captured in reply"
 
     # 7. Super Admin Overview & Captured Orders
     print("\n[7/7] Testing Super Admin Overview & Captured Orders...")

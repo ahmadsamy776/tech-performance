@@ -48,11 +48,51 @@ SECTOR_PERSONAS = {
 }
 
 
+TRANSLITERATION_MAP = {
+    "بنادول": "panadol",
+    "أدول": "adol",
+    "ادول": "adol",
+    "بروفين": "brufen",
+    "كونجستال": "congestal",
+    "كتافلام": "cataflam",
+    "اوجمنتين": "augmentin",
+    "أوجمنتين": "augmentin",
+    "كورام": "curam",
+    "سيتال": "cetal",
+    "برجر": "burger",
+    "بورجر": "burger",
+    "تشيز": "cheese",
+    "فرايز": "fries",
+    "بطاطس": "fries",
+    "بيبسي": "pepsi",
+    "فراخ": "chicken",
+    "تشيكن": "chicken",
+    "بلايستيشن": "playstation",
+    "بي اس ان": "psn",
+    "ستيم": "steam",
+    "اكس بوكس": "xbox",
+    "ماوس": "mouse"
+}
+
+
+def _expand_tokens(text: str) -> List[str]:
+    """Tokenizes text and appends English transliterations for Arabic words."""
+    cleaned = text.lower().replace("?", "").replace("؟", "").replace("!", "").replace("،", "")
+    tokens = [t for t in cleaned.split() if len(t) >= 2]
+    expanded = list(tokens)
+    for tok in tokens:
+        for ar, en in TRANSLITERATION_MAP.items():
+            if ar in tok or tok in ar:
+                expanded.append(en)
+    return expanded
+
+
 def _build_rule_based_reply(tenant: Dict[str, Any], items: List[Dict[str, Any]], message: str) -> str:
     """Smart fallback engine when Gemini API is offline or key is not provided."""
     m = message.lower().strip()
     category = tenant.get("category", "other")
     biz_name = tenant.get("name", "tech.performance")
+    user_tokens = _expand_tokens(message)
 
     # Greetings
     greetings = ["hi", "hello", "hey", "مرحبا", "اهلا", "أهلا", "السلام عليكم", "صباح الخير", "مساء الخير"]
@@ -70,15 +110,15 @@ def _build_rule_based_reply(tenant: Dict[str, Any], items: List[Dict[str, Any]],
     best_item = None
     best_score = 0
     for it in items:
-        name = it["name"].lower()
+        name_lower = it["name"].lower()
         score = 0
-        if name in m:
-            score = 100 + len(name)
+        if name_lower in m:
+            score = 100 + len(name_lower)
         else:
-            words = [w for w in name.split() if len(w) >= 3]
-            for w in words:
-                if w in m:
-                    score += 20
+            item_tokens = _expand_tokens(it["name"])
+            for tok in user_tokens:
+                if tok in name_lower or any(tok in it_tok for it_tok in item_tokens):
+                    score += 30
         if score > best_score:
             best_score = score
             best_item = it
