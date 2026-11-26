@@ -40,8 +40,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Path to the companion frontend
-FRONTEND_DIR = Path("D:/tech-performance-onboarding-v9/frontend")
+# Path to the bundled or external frontend
+BASE_DIR = Path(__file__).resolve().parent.parent
+BUNDLED_FRONTEND = BASE_DIR / "frontend"
+EXTERNAL_FRONTEND = Path("D:/tech-performance-onboarding-v9/frontend")
+
+FRONTEND_DIR = BUNDLED_FRONTEND if BUNDLED_FRONTEND.exists() else EXTERNAL_FRONTEND
 FRONTEND_STATIC = FRONTEND_DIR / "static"
 FRONTEND_INDEX = FRONTEND_DIR / "templates" / "index.html"
 LOCAL_STATIC = Path(__file__).resolve().parent / "static"

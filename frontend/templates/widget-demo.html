@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Al Salam Pharmacies — widget demo</title>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; color: #1f2937; background: #f5f7f6; }
+    header { padding: 22px 6vw; background: #fff; border-bottom: 1px solid #e5e7eb; font-weight: 800; color: #0f766e; }
+    main { max-width: 760px; margin: 0 auto; padding: 48px 6vw 120px; line-height: 1.7; }
+    h1 { margin: 0 0 10px; }
+    .card { margin-top: 24px; padding: 18px 20px; border-radius: 14px; background: #fff; border: 1px solid #e5e7eb; }
+  </style>
+</head>
+<body>
+  <header>💊 Al Salam Pharmacies</header>
+  <main>
+    <h1>Your neighbourhood pharmacy</h1>
+    <p>This page stands in for a merchant's website. The chat bubble at the bottom corner is the embedded widget — it is added with a single script tag at the end of the page, and its styles can't leak into (or be broken by) this page.</p>
+    <div class="card">Opening hours: 9 AM – 12 AM · Delivery across Cairo</div>
+  </main>
+
+  <!-- ↓ This is the snippet merchants copy from their dashboard ↓ -->
+  <script src="../static/js/widget.js"
+          data-tenant="demo-tenant"
+          data-theme="pharmacy"
+          data-name="Al Salam Pharmacies"
+          data-demo
+          defer></script>
+</body>
+</html>

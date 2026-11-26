@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>tech.performance — AI Customer Support Hub</title>
+  <!-- Google Fonts: Plus Jakarta Sans for English & Cairo for Arabic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../static/css/style.css" />
+</head>
+<body>
+
+  <main class="auth-shell" id="authPage">
+    <!-- ========================================================================
+         FORM PANEL (Sign In / Create Account + Language Switcher)
+         ======================================================================== -->
+    <section class="form-panel">
+      <!-- Top Bar: Brand & Language Button -->
+      <header class="top-bar">
+        <div class="brand-logo">
+          <span>tech<span class="brand-dot">.</span>performance</span>
+        </div>
+
+        <button type="button" id="langToggleBtn" class="lang-toggle" aria-label="Switch Language">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          <span id="langToggleLabel">عربي</span>
+        </button>
+      </header>
+
+      <!-- Main Form Area -->
+      <div class="form-body">
+        <!-- Segmented Pill Switcher -->
+        <div class="segmented-tabs" id="authTabs" data-mode="login" role="tablist">
+          <div class="tab-slider"></div>
+          <button type="button" class="tab-btn active" id="tabLogin" data-target="login" role="tab" aria-selected="true">
+            Sign In
+          </button>
+          <button type="button" class="tab-btn" id="tabRegister" data-target="register" role="tab" aria-selected="false">
+            Create Account
+          </button>
+        </div>
+
+        <p class="form-subtitle" id="formSubtitle">
+          Welcome back! Access your AI support hub.
+        </p>
+
+        <form id="authForm" novalidate>
+          <!-- Email Field -->
+          <div class="input-group">
+            <input
+              type="email"
+              id="emailInput"
+              class="input-field"
+              placeholder="Email Address"
+              required
+              autocomplete="email"
+            />
+            <span class="input-icon-btn input-icon-static" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+            </span>
+          </div>
+
+          <!-- Password Field -->
+          <div class="input-group">
+            <input
+              type="password"
+              id="passwordInput"
+              class="input-field"
+              placeholder="Password"
+              required
+              autocomplete="current-password"
+            />
+            <button type="button" id="togglePasswordBtn" class="input-icon-btn" aria-label="Toggle password visibility">
+              <!-- Eye Off Icon (Default) -->
+              <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
+                <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
+                <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
+                <line x1="2" y1="2" x2="22" y2="22"></line>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Remember Me & Forgot Password -->
+          <div class="form-meta" id="loginMetaRow">
+            <label class="checkbox-label">
+              <input type="checkbox" id="rememberCheckbox" />
+              <span id="rememberLabel">Remember me</span>
+            </label>
+            <button type="button" id="forgotBtn" class="forgot-link">
+              Forgot password?
+            </button>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" id="submitBtn" class="submit-btn">
+            <span id="submitBtnText">Sign In</span>
+          </button>
+
+          <!-- Simulated API Feedback Banner -->
+          <div id="feedbackBanner" class="feedback-banner" role="status"></div>
+        </form>
+      </div>
+
+      <!-- Subtle Footer -->
+      <footer class="form-footer-note" id="footerNote">
+        AI Customer Support Hub • Built for Egyptian Businesses
+      </footer>
+    </section>
+
+    <!-- ========================================================================
+         INTERACTIVE ROBOT SHOWCASE PANEL
+         ======================================================================== -->
+    <aside class="showcase-panel" aria-label="AI Support Bot Live Preview">
+      <!-- Top Floating Order Status Badge -->
+      <div class="top-floating-badge">
+        <span id="orderBadgeText">Order logged automatically</span>
+        <span class="check-circle">✓</span>
+      </div>
+
+      <!-- Center Visual Stage: Customer Card + Animated SVG Robot -->
+      <div class="stage-container">
+        <!-- Decorative Floating Chat Bubbles -->
+        <div class="deco-pill p1" aria-hidden="true">💬</div>
+        <div class="deco-pill p2" aria-hidden="true">⚡</div>
+
+        <!-- Animated Audio Wave Bars -->
+        <div class="wave-bars w1" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="wave-bars w2" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+
+        <!-- Customer Mockup Card -->
+        <div class="customer-card">
+          <div class="customer-avatar-ring">
+            <div class="customer-avatar-inner" id="customerEmoji">🧑🏻</div>
+          </div>
+          <div class="customer-label" id="customerTitle">Live Customer</div>
+          <div class="customer-status">
+            <span class="online-dot"></span>
+            <span id="customerSub">Asking via Web Widget</span>
+          </div>
+        </div>
+
+        <!-- Bespoke Animated SVG AI Support Robot -->
+        <div class="robot-wrapper" id="robotWrapper">
+          <svg class="robot-svg" viewBox="0 0 200 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="headGrad" x1="40" y1="30" x2="160" y2="145" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F8FAFC"/>
+                <stop offset="55%" stop-color="#CBD5E1"/>
+                <stop offset="100%" stop-color="#94A3B8"/>
+              </linearGradient>
+              <linearGradient id="visorGrad" x1="55" y1="62" x2="145" y2="118" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0F172A"/>
+                <stop offset="100%" stop-color="#1E293B"/>
+              </linearGradient>
+              <linearGradient id="bodyGrad" x1="65" y1="145" x2="135" y2="210" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#E2E8F0"/>
+                <stop offset="100%" stop-color="#94A3B8"/>
+              </linearGradient>
+              <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="3" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <!-- Antenna -->
+            <line x1="100" y1="16" x2="100" y2="36" stroke="#CBD5E1" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="100" cy="13" r="7" fill="#38BDF8" filter="url(#neonGlow)"/>
+
+            <!-- Ear Headphones -->
+            <rect x="28" y="72" width="14" height="36" rx="7" fill="#64748B"/>
+            <rect x="158" y="72" width="14" height="36" rx="7" fill="#64748B"/>
+            <circle cx="33" cy="90" r="4" fill="#38BDF8"/>
+            <circle cx="167" cy="90" r="4" fill="#38BDF8"/>
+
+            <!-- Robot Torso -->
+            <path d="M64 150 C64 140, 136 140, 136 150 L144 196 C146 206, 54 206, 56 196 Z" fill="url(#bodyGrad)"/>
+            <!-- Chest AI Core -->
+            <rect x="82" y="160" width="36" height="22" rx="11" fill="#1E293B"/>
+            <circle cx="93" cy="171" r="4" fill="#38BDF8" filter="url(#neonGlow)"/>
+            <circle cx="107" cy="171" r="4" fill="#34D399" filter="url(#neonGlow)"/>
+
+            <!-- Robot Head -->
+            <rect x="40" y="36" width="120" height="104" rx="44" fill="url(#headGrad)" stroke="#FFFFFF" stroke-width="2"/>
+
+            <!-- Dark Glass Visor -->
+            <rect x="54" y="58" width="92" height="62" rx="28" fill="url(#visorGrad)" stroke="#38BDF8" stroke-width="1.5" stroke-opacity="0.5"/>
+
+            <!-- Expressive Glowing Eyes Group (Blinks + Tracks Cursor) -->
+            <g class="robot-eyes-group">
+              <!-- Left Eye -->
+              <g class="robot-pupil" id="pupilLeft">
+                <ellipse cx="78" cy="86" rx="9" ry="11" fill="#38BDF8" filter="url(#neonGlow)"/>
+                <circle cx="75" cy="82" r="3" fill="#FFFFFF"/>
+              </g>
+              <!-- Right Eye -->
+              <g class="robot-pupil" id="pupilRight">
+                <ellipse cx="122" cy="86" rx="9" ry="11" fill="#38BDF8" filter="url(#neonGlow)"/>
+                <circle cx="119" cy="82" r="3" fill="#FFFFFF"/>
+              </g>
+            </g>
+
+            <!-- Friendly Smile Arc -->
+            <path d="M90 104 Q100 112 110 104" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" fill="none" filter="url(#neonGlow)"/>
+
+            <!-- Articulated Left Hand (Moves up to cover eyes on Password focus!) -->
+            <g class="robot-hand-left">
+              <rect x="34" y="144" width="24" height="34" rx="12" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+              <line x1="42" y1="152" x2="42" y2="170" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
+              <line x1="50" y1="152" x2="50" y2="170" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
+            </g>
+
+            <!-- Articulated Right Hand (Covers eyes or waves!) -->
+            <g class="robot-hand-right">
+              <rect x="142" y="144" width="24" height="34" rx="12" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+              <line x1="150" y1="152" x2="150" y2="170" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
+              <line x1="158" y1="152" x2="158" y2="170" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Live Glassmorphism Chat Preview Card -->
+      <div class="chat-glass-card">
+        <!-- Customer Bubble -->
+        <div class="chat-row customer-msg">
+          <div class="bubble user" id="chatUserMsg">
+            Do you deliver to Madinaty? 🍔
+          </div>
+          <div class="mini-avatar" aria-hidden="true">👤</div>
+        </div>
+
+        <!-- Bot Reply Bubble -->
+        <div class="chat-row">
+          <div class="mini-avatar" aria-hidden="true">🤖</div>
+          <div class="bubble bot" id="chatBotMsg">
+            Welcome! Yes, we deliver to Madinaty in ~45 mins. Want to see the menu? 👋
+          </div>
+        </div>
+
+        <!-- Card Footer: Instant Reply Tag + Live Sector Switcher -->
+        <div class="chat-card-footer">
+          <span id="instantReplyTag">⚡ Instant reply</span>
+          <div class="sector-switcher" role="group" aria-label="Preview business sector">
+            <button type="button" class="sector-chip active" data-sector="restaurant" id="chipRestaurant">🍔</button>
+            <button type="button" class="sector-chip" data-sector="pharmacy" id="chipPharmacy">💊</button>
+            <button type="button" class="sector-chip" data-sector="gaming" id="chipGaming">🎮</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ========================================================================
+       PAGE 2: ONBOARDING WIZARD (3 steps)
+       Step 1 Business info -> Step 2 Data setup -> Step 3 Review & launch
+       Logic lives in static/js/onboarding.js
+       ======================================================================== -->
+  <main class="onboarding-page" id="onboardingPage" hidden>
+    <!-- Decorative animated background (purely visual, behind the wizard) -->
+    <div class="ob-bg" aria-hidden="true">
+      <div class="ob-grid"></div>
+      <div class="ob-orb ob-orb-1"></div>
+      <div class="ob-orb ob-orb-2"></div>
+      <div class="ob-orb ob-orb-3"></div>
+      <div class="ob-sheen"></div>
+      <svg class="ob-defs" width="0" height="0" focusable="false">
+        <defs>
+          <linearGradient id="fbHead" x1="15" y1="20" x2="95" y2="86" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#F8FAFC"/><stop offset="55%" stop-color="#CBD5E1"/><stop offset="100%" stop-color="#94A3B8"/></linearGradient>
+          <linearGradient id="fbVisor" x1="24" y1="33" x2="86" y2="73" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0F172A"/><stop offset="100%" stop-color="#1E293B"/></linearGradient>
+          <linearGradient id="fbBody" x1="36" y1="84" x2="74" y2="120" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#E2E8F0"/><stop offset="100%" stop-color="#94A3B8"/></linearGradient>
+          <symbol id="fbRobot" viewBox="0 0 110 120">
+            <line x1="55" y1="8" x2="55" y2="21" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="55" cy="6" r="5" fill="currentColor"/>
+            <rect x="9" y="40" width="10" height="26" rx="5" fill="#64748B"/><rect x="91" y="40" width="10" height="26" rx="5" fill="#64748B"/>
+            <path d="M37 90 C37 83 73 83 73 90 L78 116 C79 121 31 121 32 116 Z" fill="url(#fbBody)"/>
+            <rect x="47" y="95" width="16" height="10" rx="5" fill="#1E293B"/><circle cx="52" cy="100" r="2" fill="currentColor"/><circle cx="58" cy="100" r="2" fill="#34D399"/>
+            <rect x="15" y="20" width="80" height="66" rx="28" fill="url(#fbHead)" stroke="#FFFFFF" stroke-width="1.5"/>
+            <rect x="24" y="32" width="62" height="42" rx="20" fill="url(#fbVisor)" stroke="currentColor" stroke-opacity=".5"/>
+            <ellipse cx="42" cy="53" rx="6" ry="7.5" fill="currentColor"/><circle cx="40" cy="50" r="2" fill="#fff"/>
+            <ellipse cx="68" cy="53" rx="6" ry="7.5" fill="currentColor"/><circle cx="66" cy="50" r="2" fill="#fff"/>
+            <path d="M48 65 Q55 71 62 65" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+            <rect x="19" y="90" width="14" height="22" rx="7" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+            <rect x="77" y="90" width="14" height="22" rx="7" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+          </symbol>
+        </defs>
+      </svg>
+      <svg class="ob-float ob-float-1" style="left:6%;top:30%;width:78px;color:#7DD3FC;--dx:26px;--dy:-34px;--rot:7deg;--dur:17s;--delay:-3s;--o:0.85" viewBox="0 0 110 120"><use href="#fbRobot"/></svg>
+      <svg class="ob-float ob-float-2" style="left:15%;top:70%;width:52px;color:#C4B5FD;--dx:-22px;--dy:-26px;--rot:-9deg;--dur:21s;--delay:-9s;--o:0.6" viewBox="0 0 110 120"><use href="#fbRobot"/></svg>
+      <svg class="ob-float ob-float-3" style="right:7%;top:36%;width:94px;color:#A5F3FC;--dx:-28px;--dy:30px;--rot:-6deg;--dur:19s;--delay:-6s;--o:0.8" viewBox="0 0 110 120"><use href="#fbRobot"/></svg>
+      <svg class="ob-float ob-float-4" style="right:15%;top:76%;width:58px;color:#86EFAC;--dx:24px;--dy:-30px;--rot:10deg;--dur:23s;--delay:-12s;--o:0.6" viewBox="0 0 110 120"><use href="#fbRobot"/></svg>
+      <svg class="ob-float ob-float-5" style="left:2%;top:54%;width:42px;color:#E9D5FF;--dx:18px;--dy:22px;--rot:12deg;--dur:15s;--delay:-5s;--o:0.5" viewBox="0 0 110 120"><use href="#fbRobot"/></svg>
+      <svg class="ob-float ob-float-6" style="right:3%;top:60%;width:46px;color:#7DD3FC;--dx:-16px;--dy:-24px;--rot:-11deg;--dur:18s;--delay:-10s;--o:0.55" viewBox="0 0 110 120"><use href="#fbRobot"/></svg>
+      <div class="ob-waves">
+        <svg class="ob-wave ob-wave-1" viewBox="0 0 2880 200" preserveAspectRatio="none"><path d="M0 100 Q 360 20 720 100 T 1440 100 T 2160 100 T 2880 100 V200 H0 Z"/></svg>
+        <svg class="ob-wave ob-wave-2" viewBox="0 0 2880 200" preserveAspectRatio="none"><path d="M0 100 Q 360 20 720 100 T 1440 100 T 2160 100 T 2880 100 V200 H0 Z"/></svg>
+        <svg class="ob-wave ob-wave-3" viewBox="0 0 2880 200" preserveAspectRatio="none"><path d="M0 100 Q 360 20 720 100 T 1440 100 T 2160 100 T 2880 100 V200 H0 Z"/></svg>
+      </div>
+      <span class="ob-particle" style="--x:44%;--s:4px;--d:28s;--delay:-20s;--dx:-29px;--o:0.35"></span>
+      <span class="ob-particle" style="--x:49%;--s:6px;--d:17s;--delay:-16s;--dx:-24px;--o:0.35"></span>
+      <span class="ob-particle" style="--x:58%;--s:5px;--d:18s;--delay:-7s;--dx:-90px;--o:0.65"></span>
+      <span class="ob-particle" style="--x:10%;--s:6px;--d:19s;--delay:-7s;--dx:-70px;--o:0.35"></span>
+      <span class="ob-particle" style="--x:31%;--s:3px;--d:33s;--delay:-8s;--dx:73px;--o:0.45"></span>
+      <span class="ob-particle" style="--x:72%;--s:3px;--d:34s;--delay:-19s;--dx:-33px;--o:0.45"></span>
+      <span class="ob-particle" style="--x:50%;--s:3px;--d:33s;--delay:-4s;--dx:-46px;--o:0.65"></span>
+      <span class="ob-particle" style="--x:90%;--s:6px;--d:29s;--delay:-24s;--dx:79px;--o:0.65"></span>
+      <span class="ob-particle" style="--x:49%;--s:4px;--d:23s;--delay:-5s;--dx:-30px;--o:0.55"></span>
+      <span class="ob-particle" style="--x:70%;--s:5px;--d:26s;--delay:-23s;--dx:56px;--o:0.35"></span>
+      <span class="ob-particle" style="--x:18%;--s:6px;--d:29s;--delay:-5s;--dx:39px;--o:0.65"></span>
+      <span class="ob-particle" style="--x:56%;--s:3px;--d:18s;--delay:-17s;--dx:63px;--o:0.55"></span>
+      <span class="ob-particle" style="--x:79%;--s:5px;--d:34s;--delay:-29s;--dx:-31px;--o:0.55"></span>
+      <span class="ob-particle" style="--x:63%;--s:8px;--d:18s;--delay:-1s;--dx:77px;--o:0.55"></span>
+      <span class="ob-particle" style="--x:94%;--s:5px;--d:27s;--delay:0s;--dx:65px;--o:0.45"></span>
+      <span class="ob-particle" style="--x:81%;--s:3px;--d:31s;--delay:-3s;--dx:-56px;--o:0.45"></span>
+      <span class="ob-particle" style="--x:97%;--s:4px;--d:28s;--delay:-12s;--dx:30px;--o:0.45"></span>
+      <span class="ob-particle" style="--x:60%;--s:5px;--d:33s;--delay:-17s;--dx:-75px;--o:0.55"></span>
+    </div>
+
+    <!-- Friendly bot: drops in from the top-right edge now and then, waves, and leaves -->
+    <div class="ob-bot" aria-hidden="true">
+      <span class="ob-bubble"></span>
+      <div class="ob-bot-bob">
+        <svg viewBox="0 0 110 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="obHead" x1="15" y1="20" x2="95" y2="86" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F8FAFC"/><stop offset="55%" stop-color="#CBD5E1"/><stop offset="100%" stop-color="#94A3B8"/>
+            </linearGradient>
+            <linearGradient id="obVisor" x1="24" y1="33" x2="86" y2="73" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#0F172A"/><stop offset="100%" stop-color="#1E293B"/>
+            </linearGradient>
+            <linearGradient id="obBody" x1="36" y1="84" x2="74" y2="120" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#E2E8F0"/><stop offset="100%" stop-color="#94A3B8"/>
+            </linearGradient>
+            <filter id="obGlow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <line x1="55" y1="8" x2="55" y2="21" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round"/>
+          <circle class="ob-antenna" cx="55" cy="6" r="5" fill="#38BDF8" filter="url(#obGlow)"/>
+          <rect x="9" y="40" width="10" height="26" rx="5" fill="#64748B"/>
+          <rect x="91" y="40" width="10" height="26" rx="5" fill="#64748B"/>
+          <circle cx="14" cy="53" r="2.6" fill="#38BDF8"/><circle cx="96" cy="53" r="2.6" fill="#38BDF8"/>
+          <path d="M37 90 C37 83 73 83 73 90 L78 116 C79 121 31 121 32 116 Z" fill="url(#obBody)"/>
+          <rect x="47" y="95" width="16" height="10" rx="5" fill="#1E293B"/>
+          <circle cx="52" cy="100" r="2" fill="#38BDF8"/><circle cx="58" cy="100" r="2" fill="#34D399"/>
+          <rect x="15" y="20" width="80" height="66" rx="28" fill="url(#obHead)" stroke="#FFFFFF" stroke-width="1.5"/>
+          <rect x="24" y="32" width="62" height="42" rx="20" fill="url(#obVisor)" stroke="#38BDF8" stroke-opacity=".5"/>
+          <g class="ob-eyes">
+            <ellipse cx="42" cy="53" rx="6" ry="7.5" fill="#38BDF8" filter="url(#obGlow)"/><circle cx="40" cy="50" r="2" fill="#fff"/>
+            <ellipse cx="68" cy="53" rx="6" ry="7.5" fill="#38BDF8" filter="url(#obGlow)"/><circle cx="66" cy="50" r="2" fill="#fff"/>
+          </g>
+          <path d="M48 65 Q55 71 62 65" stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round" fill="none" filter="url(#obGlow)"/>
+          <rect x="19" y="90" width="14" height="22" rx="7" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+          <g class="ob-arm"><rect x="77" y="90" width="14" height="22" rx="7" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/></g>
+        </svg>
+      </div>
+    </div>
+
+    <header class="onboarding-topbar">
+      <button type="button" id="onboardingLangToggle" class="lang-toggle"><span id="onboardingLangLabel">عربي</span></button>
+    </header>
+
+    <section class="onboarding-card" id="wizardCard">
+      <ol class="stepper" id="stepper" aria-label="Onboarding progress">
+        <li data-step="1"><span class="step-num">1</span><span data-i18n="stepName1">Business</span></li>
+        <li data-step="2"><span class="step-num">2</span><span data-i18n="stepName2">Data</span></li>
+        <li data-step="3"><span class="step-num">3</span><span data-i18n="stepName3">Bundle &amp; launch</span></li>
+      </ol>
+
+      <!-- STEP 1: Business information -->
+      <div class="wizard-step" data-step="1">
+        <p class="eyebrow" data-step-eyebrow></p>
+        <h1 tabindex="-1" data-i18n="s1Title"></h1>
+        <p class="onboarding-lead" data-i18n="s1Lead"></p>
+
+        <div class="onboarding-field">
+          <label for="businessNameInput" data-i18n="bizNameLabel"></label>
+          <input type="text" id="businessNameInput" class="onboarding-input" data-i18n-placeholder="bizNamePh" autocomplete="organization" maxlength="80" />
+        </div>
+
+        <fieldset class="onboarding-field">
+          <legend data-i18n="bizTypeLabel"></legend>
+          <div class="type-grid" id="typeGrid">
+            <label class="choice-card"><input type="radio" name="businessType" value="pharmacy" /><span class="choice-card-body"><span class="choice-icon" aria-hidden="true">💊</span><strong data-i18n="type_pharmacy"></strong></span></label>
+            <label class="choice-card"><input type="radio" name="businessType" value="restaurant" /><span class="choice-card-body"><span class="choice-icon" aria-hidden="true">🍔</span><strong data-i18n="type_restaurant"></strong></span></label>
+            <label class="choice-card"><input type="radio" name="businessType" value="gaming" /><span class="choice-card-body"><span class="choice-icon" aria-hidden="true">🎮</span><strong data-i18n="type_gaming"></strong></span></label>
+            <label class="choice-card"><input type="radio" name="businessType" value="retail" /><span class="choice-card-body"><span class="choice-icon" aria-hidden="true">🛍️</span><strong data-i18n="type_retail"></strong></span></label>
+            <label class="choice-card"><input type="radio" name="businessType" value="other" /><span class="choice-card-body"><span class="choice-icon" aria-hidden="true">✨</span><strong data-i18n="type_other"></strong></span></label>
+          </div>
+        </fieldset>
+      </div>
+
+      <!-- STEP 2: Data setup (content depends on the business type) -->
+      <div class="wizard-step" data-step="2" hidden>
+        <p class="eyebrow" data-step-eyebrow></p>
+        <h1 tabindex="-1" data-i18n="s2Title"></h1>
+        <p class="onboarding-lead" id="s2Lead"></p>
+
+        <div class="type-banner" id="typeBanner"></div>
+
+        <fieldset class="onboarding-field">
+          <legend data-i18n="methodLabel"></legend>
+          <div class="method-grid" id="methodGrid"></div>
+        </fieldset>
+
+        <div class="source-panel" id="sourcePanel" aria-live="polite"></div>
+      </div>
+
+      <!-- STEP 3: Review & launch -->
+      <div class="wizard-step" data-step="3" hidden>
+        <p class="eyebrow" data-step-eyebrow></p>
+        <h1 tabindex="-1" data-i18n="s3Title"></h1>
+        <p class="onboarding-lead" data-i18n="s3Lead"></p>
+
+        <fieldset class="onboarding-field">
+          <legend data-i18n="bundleLabel"></legend>
+          <div class="bundle-grid" id="bundleGrid"></div>
+          <p class="field-hint" data-i18n="bundleHint"></p>
+        </fieldset>
+
+        <dl class="review-list" id="reviewList"></dl>
+        <p class="launch-note" data-i18n="launchNote"></p>
+      </div>
+
+      <!-- SUCCESS (after launch) -->
+      <div class="wizard-step launch-success" id="launchSuccess" hidden>
+        <div class="success-badge" aria-hidden="true">✓</div>
+        <h1 tabindex="-1" id="successTitle"></h1>
+        <p class="onboarding-lead" id="successLead"></p>
+        <p class="launch-note" data-i18n="successNote"></p>
+        <button type="button" class="submit-btn onboarding-submit go-dashboard" id="goDashboardBtn"><span data-i18n="goDashboard"></span></button>
+      </div>
+
+      <div class="onboarding-actions" id="wizardActions">
+        <button type="button" class="back-link" id="wizardBackBtn"></button>
+        <button type="button" class="submit-btn onboarding-submit" id="wizardNextBtn"><span id="wizardNextText"></span></button>
+      </div>
+      <div id="onboardingFeedback" class="feedback-banner" role="alert"></div>
+    </section>
+    <p class="onboarding-footer" data-i18n="footer"></p>
+  </main>
+
+  <!-- ========================================================================
+       MERCHANT DASHBOARD  (logic in static/js/dashboard.js)
+       Views: Live chat · Inventory · Widget code
+       ======================================================================== -->
+  <main class="dash-page" id="dashboardPage" hidden>
+    <div class="dash-shell">
+      <aside class="dash-side">
+        <div class="brand-logo"><span>tech<span class="brand-dot">.</span>performance</span></div>
+        <nav class="dash-nav" id="dashNav" aria-label="Dashboard">
+          <button type="button" data-view="chat" class="active"><span class="nav-ico" aria-hidden="true">💬</span><span data-i18n="navChat"></span></button>
+          <button type="button" data-view="inventory"><span class="nav-ico" aria-hidden="true">📦</span><span data-i18n="navInventory"></span></button>
+          <button type="button" data-view="widget"><span class="nav-ico" aria-hidden="true">🧩</span><span data-i18n="navWidget"></span></button>
+        </nav>
+        <div class="dash-side-foot">
+          <button type="button" id="dashLangToggle" class="lang-toggle"><span id="dashLangLabel">عربي</span></button>
+          <button type="button" id="dashLogout" class="text-btn" data-i18n="logout"></button>
+        </div>
+      </aside>
+
+      <section class="dash-main">
+        <header class="dash-head">
+          <div class="dash-head-main">
+            <span class="dash-glyph" id="dashGlyph" aria-hidden="true"></span>
+            <div>
+              <p class="eyebrow" id="dashBizLine"></p>
+              <h1 id="dashTitle" tabindex="-1"></h1>
+            </div>
+          </div>
+          <span class="plan-badge" id="dashBundle"></span>
+        </header>
+
+        <!-- VIEW: Live chat -->
+        <div class="dash-view" data-view="chat">
+          <p class="onboarding-lead" data-i18n="chatLead"></p>
+          <div class="chat-panel">
+            <div class="chat-top">
+              <span class="chat-avatar" id="chatAvatar" aria-hidden="true"></span>
+              <div><strong id="chatBotName"></strong><small data-i18n="online"></small></div>
+            </div>
+            <div class="chat-log" id="chatLog" role="log" aria-live="polite"></div>
+            <div class="chat-suggest" id="chatSuggest"></div>
+            <form class="chat-form" id="chatForm" autocomplete="off">
+              <input type="text" id="chatInput" class="onboarding-input" data-i18n-placeholder="chatPh" maxlength="300" />
+              <button type="submit" class="submit-btn chat-send" id="chatSend"><span data-i18n="send"></span></button>
+            </form>
+          </div>
+        </div>
+
+        <!-- VIEW: Inventory -->
+        <div class="dash-view" data-view="inventory" hidden>
+          <div class="stat-row" id="invStats"></div>
+          <div class="inv-strip" id="invStrip"></div>
+
+          <label class="upload-dropzone compact" id="invDrop" for="invFile">
+            <span class="upload-icon" aria-hidden="true">↑</span>
+            <strong data-i18n="uploadTitle"></strong>
+            <small data-i18n="uploadHint"></small>
+          </label>
+          <input type="file" id="invFile" accept=".xlsx,.xls,.csv" hidden />
+          <div id="invFeedback" class="feedback-banner" role="status"></div>
+
+          <div class="inv-toolbar">
+            <input type="search" id="invSearch" class="onboarding-input" data-i18n-placeholder="searchPh" />
+            <select id="invFilter" class="onboarding-input" aria-label="Filter">
+              <option value="all" data-i18n="filterAll"></option>
+              <option value="in_stock" data-i18n="filterIn"></option>
+              <option value="out_of_stock" data-i18n="filterOut"></option>
+            </select>
+          </div>
+
+          <div class="inv-table" id="invTable"></div>
+          <p class="field-hint" id="invDemoNote"></p>
+        </div>
+
+        <!-- VIEW: Widget code -->
+        <div class="dash-view" data-view="widget" hidden>
+          <p class="onboarding-lead" data-i18n="widgetLead"></p>
+          <div class="code-box">
+            <pre dir="ltr"><code id="widgetCode"></code></pre>
+            <div class="code-actions"><button type="button" class="submit-btn copy-btn" id="copyCodeBtn"><span id="copyCodeText"></span></button><button type="button" class="text-btn" id="previewWidgetBtn" data-i18n="previewWidget"></button></div>
+          </div>
+          <ol class="widget-steps">
+            <li data-i18n="wstep1"></li>
+            <li data-i18n="wstep2"></li>
+            <li data-i18n="wstep3"></li>
+          </ol>
+          <p class="field-hint"><span data-i18n="tenantLabel"></span>: <code id="tenantIdLabel"></code></p>
+          <p class="field-hint" data-i18n="widgetNote"></p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       SUPER ADMIN DASHBOARD  (logic in static/js/admin.js)
+       Platform-owner view: stats cards, industry/signup charts, registered stores
+       ======================================================================== -->
+  <main class="dash-page admin-page" id="adminPage" hidden>
+    <div class="dash-shell">
+      <aside class="dash-side">
+        <div class="brand-logo"><span>tech<span class="brand-dot">.</span>performance</span></div>
+        <nav class="dash-nav" id="adminNav" aria-label="Admin">
+          <button type="button" data-view="overview" class="active"><span class="nav-ico" aria-hidden="true">📊</span><span data-i18n="navOverview"></span></button>
+          <button type="button" data-view="stores"><span class="nav-ico" aria-hidden="true">🏪</span><span data-i18n="navStores"></span></button>
+        </nav>
+        <div class="dash-side-foot">
+          <button type="button" id="adminLangToggle" class="lang-toggle"><span id="adminLangLabel">عربي</span></button>
+          <button type="button" id="adminLogout" class="text-btn" data-i18n="logout"></button>
+        </div>
+      </aside>
+
+      <section class="dash-main">
+        <header class="dash-head">
+          <div class="dash-head-main">
+            <span class="dash-glyph" aria-hidden="true">🛡️</span>
+            <div>
+              <p class="eyebrow" id="adminEyebrow"></p>
+              <h1 id="adminTitle" tabindex="-1"></h1>
+            </div>
+          </div>
+          <span class="plan-badge" data-i18n="superAdmin"></span>
+        </header>
+
+        <div id="adminFeedback" class="feedback-banner" role="status"></div>
+
+        <!-- VIEW: Overview -->
+        <div class="dash-view" data-view="overview">
+          <div class="admin-stats" id="adminStats"></div>
+          <div class="admin-charts">
+            <section class="panel"><h2 data-i18n="chartIndustry"></h2><div id="adminIndustryChart"></div></section>
+            <section class="panel"><h2 data-i18n="chartSignups"></h2><div id="adminSignupChart"></div></section>
+          </div>
+          <section class="panel">
+            <h2 data-i18n="recentStores"></h2>
+            <div class="adm-table" id="adminRecent"></div>
+          </section>
+        </div>
+
+        <!-- VIEW: Stores -->
+        <div class="dash-view" data-view="stores" hidden>
+          <div class="adm-toolbar">
+            <input type="search" id="adminSearch" class="onboarding-input" data-i18n-placeholder="searchPh" />
+            <select id="adminIndustry" class="onboarding-input" aria-label="Industry"></select>
+            <select id="adminSort" class="onboarding-input" aria-label="Sort">
+              <option value="newest" data-i18n="sortNewest"></option>
+              <option value="messages" data-i18n="sortMessages"></option>
+              <option value="name" data-i18n="sortName"></option>
+            </select>
+          </div>
+          <div class="adm-table" id="adminTable"></div>
+          <p class="field-hint" id="adminCount"></p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="../static/js/app.js" defer></script>
+  <script src="../static/js/onboarding.js" defer></script>
+  <script src="../static/js/dashboard.js" defer></script>
+  <script src="../static/js/admin.js" defer></script>
+</body>
+</html>
