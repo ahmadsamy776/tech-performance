@@ -1,0 +1,22 @@
+# Python & Environment
+.venv/
+venv/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+*.env
+!.env.example
+
+# Database & Sensitive Data
+data/*.db
+data/*.sqlite3
+data/uploads/*
+!data/uploads/.gitkeep
+
+# IDE & OS
+.idea/
+.vscode/*
+!.vscode/settings.json
+.DS_Store
+Thumbs.db
