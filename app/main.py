@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse
 
 from app.core.config import settings
 from app.db.database import init_db
@@ -40,10 +40,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Mount static files for the embeddable chat widget script
-STATIC_DIR = Path(__file__).resolve().parent / "static"
-if STATIC_DIR.exists():
-    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+# Path to the companion frontend
+FRONTEND_DIR = Path("D:/tech-performance-onboarding-v9/frontend")
+FRONTEND_STATIC = FRONTEND_DIR / "static"
+FRONTEND_INDEX = FRONTEND_DIR / "templates" / "index.html"
+LOCAL_STATIC = Path(__file__).resolve().parent / "static"
+
+# Mount static files: prefer frontend static if present, fallback to local backend static
+if FRONTEND_STATIC.exists():
+    app.mount("/static", StaticFiles(directory=str(FRONTEND_STATIC)), name="static")
+elif LOCAL_STATIC.exists():
+    app.mount("/static", StaticFiles(directory=str(LOCAL_STATIC)), name="static")
 
 # Include Routers
 app.include_router(auth.router)
@@ -53,8 +60,29 @@ app.include_router(chat.router)
 app.include_router(admin.router)
 
 
-@app.get("/", tags=["General"])
-def root():
+@app.get("/", tags=["Frontend"])
+def serve_ui(request: Request):
+    """Serves the tech.performance Frontend web application or JSON info."""
+    accept = request.headers.get("accept", "")
+    if "application/json" in accept and "text/html" not in accept:
+        return {
+            "name": "tech.performance API",
+            "status": "online",
+            "environment": settings.ENVIRONMENT,
+            "version": "1.0.0",
+            "docs": "/docs"
+        }
+    if FRONTEND_INDEX.exists():
+        return FileResponse(str(FRONTEND_INDEX))
+    return {
+        "name": "tech.performance API",
+        "status": "online",
+        "docs": "/docs"
+    }
+
+
+@app.get("/api-info", tags=["General"])
+def api_info():
     return {
         "name": "tech.performance API",
         "status": "online",

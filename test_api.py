@@ -18,7 +18,7 @@ def run_tests():
 
     # 1. Health & Root
     print("\n[1/7] Testing Server Root & Health...")
-    res = requests.get(f"{BASE_URL}/")
+    res = requests.get(f"{BASE_URL}/", headers={"Accept": "application/json"})
     assert res.status_code == 200, f"Root failed: {res.text}"
     print("✅ Root API:", res.json()["name"])
 
