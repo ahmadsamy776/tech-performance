@@ -1,134 +1,231 @@
-# 🚀 tech.performance — Enterprise Multi-Tenant AI Backend (v1)
+# 🚀 tech.performance — Enterprise Backend Engine (v1)
 
-> **منصة خدمة العملاء والدعم الذكي للشركات والمتاجر المصرية**  
-> مصممة للصيدليات، المطاعم (ربط Foodics)، متاجر الألعاب (دفع إنستاباي وفودافون كاش)، ومتاجر التجزئة.
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.109%2B-009688.svg)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-v2-E92063.svg)](https://docs.pydantic.dev/)
+[![Security](https://img.shields.io/badge/Security-AES--256%20%7C%20PBKDF2-green.svg)](#-enterprise-security-specifications)
+[![Database](https://img.shields.io/badge/Database-SQLite%20(WAL)%20%7C%20Supabase-orange.svg)](#-visual-database-access)
 
----
+An enterprise-grade, multi-tenant AI customer support and conversational commerce backend engineered specifically for the Egyptian business ecosystem (Pharmacies, Restaurants with Foodics POS, Gaming & Gift Card stores with InstaPay/Vodafone Cash, and Retail).
 
-## 🌟 نظرة عامة على المشروع (Project Overview)
-
-تم بناء هذا الـ Backend المخصص في المجلد:  
-`D:\tech-performance-onboarding-v1-backend`  
-ليتصل مباشرة وبشكل متكامل 100% مع واجهة الفرونت إند (Frontend) الموجودة في:  
-`D:\tech-performance-onboarding-v9`
+Built in **`D:\tech-performance-onboarding-v1-backend`** to plug directly into the frontend repository in **`D:\tech-performance-onboarding-v9`**.
 
 ---
 
-## 🔒 معايير الأمان والحماية المطبقة (Enterprise Security Standards)
+## 📂 Project Structure & File Guide
 
-تم الاهتمام بأعلى معايير الحماية لضمان أمان النظام وبيانات العملاء:
+Below is the complete architectural layout of the backend codebase:
 
-1. **تشفير كلمات المرور (Salted PBKDF2-SHA256):**
-   - لا يتم حفظ أي كلمة مرور نصية نهائياً. يتم استخدام 120,000 جولة تشفير مع Salt عشوائي فريد لكل مستخدم لمنع هجمات Rainbow Tables.
-2. **تشفير المفاتيح الحساسة بـ AES-256 (Fernet Symmetric Encryption):**
-   - يتم تشفير مفاتيح الربط الخارجي (مثل API Tokens ونظام Foodics) باستخدام مفتاح تشفير 256-bit في ملف البيئة.
-3. **حماية تامة من حقن قواعد البيانات (SQL Injection Prevention):**
-   - جميع استعلامات قاعدة البيانات تستخدم Parameterized Queries (`?`) عبر طبقة الـ Database، مما يمنع أي محاولة لاختراق البيانات.
-4. **عزل بيانات المشتركين (Strict Multi-Tenant Isolation):**
-   - كل استعلام لمخزون أو أوردرات أو محادثات معزول برقم النشاط التجاري `tenant_id` الخاص به، ولا يمكن لأي تاجر رؤية بيانات غيره.
-5. **توثيق وصلاحيات بالـ JWT (JSON Web Tokens):**
-   - استخدام رموز مشفرة بمفتاح `SECRET_KEY` السري ومحددة بوقت انتهاء صلاحية.
-   - فصل كامل بين صلاحية الأدمن العام (`super_admin`) وصلاحية التاجر العادي (`client`).
-6. **مكافحة الهجمات السريعة (Rate Limiting):**
-   - حماية مسارات الدخول والشات من هجمات التخمين ورفض الخدمة (DDoS / Brute Force).
+```text
+D:\tech-performance-onboarding-v1-backend\
+│
+├── .env                              # Active environment variables & secret keys
+├── .env.example                      # Production-safe template of all environment variables
+├── .gitignore                        # Git exclusion rules (ignores virtualenv, local DB, credentials)
+├── requirements.txt                  # Strict Python dependency specifications
+├── README.md                         # Project documentation and engineering manual
+├── run.bat                           # 1-Click launcher script for Windows
+├── test_api.py                       # Automated verification test suite (7 full integration tests)
+│
+├── .vscode/                          # Visual Studio Code workspace settings
+│   └── settings.json                 # Automatic .venv interpreter selection and format-on-save
+│
+├── data/                             # Persistent data storage
+│   ├── tech_performance.db          # SQLite database in WAL mode (openable in visual GUI)
+│   └── uploads/                      # Secure directory for processed spreadsheets (.xlsx, .csv)
+│
+└── app/                              # Core Application Package
+    ├── __init__.py                   # Package initializer
+    ├── main.py                       # FastAPI application entry point, CORS, and lifecycle manager
+    │
+    ├── core/                         # Core Foundation & Security Modules
+    │   ├── __init__.py
+    │   ├── config.py                 # Pydantic Settings, environment loader, and path constants
+    │   └── security.py               # PBKDF2 hashing, AES-256 Fernet, JWT tokens, and Rate Limiting
+    │
+    ├── db/                           # Data Access Layer
+    │   ├── __init__.py
+    │   └── database.py               # Parameterized database queries, migrations, and tenant isolation
+    │
+    ├── services/                     # Business Logic & External Integrations
+    │   ├── __init__.py
+    │   ├── ai_agent.py               # Multi-tenant Gemini 2.5 Flash agent with Egyptian retail engine
+    │   ├── excel_parser.py           # Robust parser for Arabic/English inventory spreadsheets (.xlsx, .csv)
+    │   └── order_tracker.py          # Auto-order capture for Egyptian phone numbers (010, 011, 012, 015)
+    │
+    ├── routers/                      # REST API Endpoints (Controllers)
+    │   ├── __init__.py
+    │   ├── auth.py                   # User registration, authentication, JWT issuance, and RBAC
+    │   ├── onboarding.py             # Tenant creation, business category setup, and starter seeding
+    │   ├── inventory.py              # Inventory retrieval, stock availability toggle, and spreadsheet upload
+    │   ├── chat.py                   # Real-time customer chat, AI processing, and conversation logs
+    │   └── admin.py                  # Super Admin platform overview, MRR metrics, and captured orders
+    │
+    └── static/                       # Static Web Assets
+        └── js/
+            └── widget.js             # Embeddable floating chat widget served directly by the backend
+```
 
 ---
 
-## 🗄️ إمكانية رؤية قاعدة البيانات بالعين (Visual Database Access)
+## 🔒 Enterprise Security Specifications
 
-بناءً على طلبك، تم إتاحة خيارين لرؤية قاعدة البيانات بشكل بصري كجداول:
+This backend implements multi-layered security controls to protect merchant and customer data:
 
-### الخيار الأول: فحص فوري داخل Visual Studio Code (محلياً)
-قاعدة البيانات المحلية موجودة في:  
-`data/tech_performance.db`  
-- لرؤيتها بالعين في VS Code:
-  1. افتح VS Code.
-  2. افتح قائمة الإضافات (Extensions) وابحث عن: `SQLite Viewer` أو `Database Client`.
-  3. اضغط كليك يمين على ملف `data/tech_performance.db` واختر **Open with SQLite Viewer**.
-  4. ستفتح لك شاشة مرئية تشبه الإكسيل ترى فيها كل الجداول: `users`, `tenants`, `inventory`, `orders`, `chat_logs`.
-- أو يمكنك فتح الملف ببرنامج **DB Browser for SQLite** مجاناً.
+| Security Vector | Implementation Detail |
+|---|---|
+| **Password Hashing** | **PBKDF2-HMAC-SHA256** with **120,000 hashing rounds** and a cryptographically secure 16-byte random salt per user. Prevents rainbow table attacks. |
+| **Sensitive Data Encryption** | **AES-256 (Fernet Symmetric Encryption)** is applied to all sensitive stored credentials (e.g., third-party POS API keys, access tokens) before saving to disk. |
+| **SQL Injection Prevention** | **100% Parameterized Queries (`?`)** across all SQLite and PostgreSQL interactions. User input is never concatenated directly into SQL queries. |
+| **Multi-Tenant Isolation** | Strict row-level tenant boundary. Every single inventory, order, and conversation record is isolated and queried strictly with `WHERE tenant_id = ?`. |
+| **Authentication & RBAC** | Cryptographically signed **JWT tokens (HS256)** with timestamps and automatic expiration. Separation of roles: `super_admin` vs. `client`. |
+| **Brute-Force Defense** | **Thread-safe in-memory sliding window rate limiter** applied to authentication and chat endpoints (HTTP 429 upon threshold breach). |
+| **Input Sanitization** | **Pydantic v2** models enforce strict schema validation, type checking, and boundary constraints on all incoming requests. |
 
-### الخيار الثاني: Supabase (سحابي مرئي على الإنترنت)
-1. افتح حساب مجاني على [Supabase](https://supabase.com).
-2. أنشئ مشروع جديد وانسخ رابط الـ URL ومفتاح الـ `anon key`.
-3. الصقهما في ملف `.env`:
+---
+
+## 🗄️ Visual Database Access
+
+You can inspect, query, and edit the live database visually in two ways:
+
+### Option A: Local Visual GUI inside Visual Studio Code (Zero Setup)
+The local database is stored at:  
+`data/tech_performance.db`
+
+1. Open **Visual Studio Code**.
+2. Go to the **Extensions Marketplace** (`Ctrl+Shift+X`) and install:
+   - **SQLite Viewer** (by Florian Klampfer) or **Database Client**.
+3. Right-click on `data/tech_performance.db` in the VS Code file tree and choose:  
+   **Open with SQLite Viewer**.
+4. A visual table inspector opens instantly inside VS Code, allowing you to view and filter:
+   - `users`: Hashed passwords, roles (`super_admin` / `client`), and creation dates.
+   - `tenants`: Registered businesses, categories, and bundle plans.
+   - `inventory`: Product names, prices, stock statuses, categories, and substitutes.
+   - `orders`: Captured customer orders, phone numbers, and addresses.
+   - `chat_logs`: Customer queries and AI bot responses.
+
+*(Alternatively, open `data/tech_performance.db` using the free [DB Browser for SQLite](https://sqlitebrowser.org/)).*
+
+### Option B: Cloud Database via Supabase Web Dashboard
+If you prefer a cloud-hosted web interface:
+1. Create a free project on [Supabase](https://supabase.com).
+2. Copy your **Project URL** and **Anon API Key**.
+3. Paste them into your `.env` file:
    ```env
    SUPABASE_URL=https://your-project.supabase.co
    SUPABASE_KEY=your-anon-key
    ```
-4. يمكنك حينها رؤية وإدارة وتعديل كل الجداول من لوحة تحكم موقع Supabase مباشرة.
+4. Access and manage your data from the Supabase web dashboard anytime.
 
 ---
 
-## 🛠️ كيفية تشغيل المشروع في Visual Studio Code (Step-by-Step)
+## 🚀 How to Run & Test (Step-by-Step)
 
-### 1. فتح المشروع:
-افتح VS Code واختر:  
-`File` ➡️ `Open Folder` ➡️ `D:\tech-performance-onboarding-v1-backend`
-
-### 2. التشغيل بضغطة زر واحدة (1-Click Run):
-اضغط مرتين على ملف:
+### 1. Launch with 1-Click (Windows)
+Double-click the batch file:
 ```cmd
 run.bat
 ```
-أو افتح الـ Terminal في VS Code واكتب:
-```bash
-.\.venv\Scripts\uvicorn.exe app.main:app --reload
+This automatically verifies the virtual environment, loads `.env`, and starts the Uvicorn server with hot-reload enabled.
+
+### 2. Launch via Visual Studio Code Terminal
+Open VS Code in `D:\tech-performance-onboarding-v1-backend`, open a Terminal (`Ctrl+\``), and run:
+```powershell
+.\.venv\Scripts\uvicorn.exe app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-### 3. فتح وثائق الـ API التفاعلية (Swagger UI):
-بعد تشغيل السيرفر، افتح المتصفح على:
-- رابط السيرفر: [http://127.0.0.1:8000](http://127.0.0.1:8000)
-- التوثيق التفاعلي للـ API: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+Server output:
+```text
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process using WatchFiles
+INFO:     Application startup complete.
+```
+
+### 3. Interactive Swagger API Documentation
+Once running, open your browser to:
+- **Base API:** [http://127.0.0.1:8000](http://127.0.0.1:8000)
+- **Interactive Swagger Docs:** [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+- **Alternative ReDoc:** [http://127.0.0.1:8000/redoc](http://127.0.0.1:8000/redoc)
+
+You can execute live requests, test endpoints, and inspect payloads directly from Swagger UI.
 
 ---
 
-## 📡 نقاط الاتصال المتاحة (API Endpoints Contract)
+## 🧪 Automated Verification Test Suite
 
-مطابقة بالكامل لما يتوقعه الفرونت إند في `d:\tech-performance-onboarding-v9`:
+A comprehensive automated test suite is included in `test_api.py`. It runs 7 end-to-end integration tests:
 
-| المسار (Endpoint) | الطريقة (Method) | الوصف (Description) | الحماية (Auth) |
-|---|---|---|---|
-| `/api/auth/register` | `POST` | تسجيل حساب جديد (`email`, `password`). حسابات الأدمن تأخذ دور `super_admin` تلقائياً | مفتوح |
-| `/api/auth/login` | `POST` | تسجيل الدخول وإرجاع JWT Token والدور | مفتوح (محمي بـ Rate Limit) |
-| `/api/auth/me` | `GET` | فحص الملف الشخصي الحالي والنشاط التابع له | Bearer Token |
-| `/api/onboarding/setup` | `POST` | إعداد نشاط التاجر واختيار المجال وتهيأة المخزون التلقائي | Bearer Token (أو تجريبي) |
-| `/api/inventory` | `GET` | جلب قائمة المنتجات التابعة للتاجر فقط | Bearer Token |
-| `/api/inventory/upload` | `POST` | رفع ملف إكسيل (.xlsx) أو CSV لتحديث المخزون والبدائل | Bearer Token |
-| `/api/inventory/toggle` | `POST` | تبديل حالة توفر المنتج (`in_stock` ↔ `out_of_stock`) | Bearer Token |
-| `/api/chat` | `POST` | المحادثة مع الذكاء الاصطناعي (Gemini + محرك الرد المصري) | مفتوح للويدجت |
-| `/api/admin/overview` | `GET` | لوحة تحكم الأدمن العام: قائمة التجار، الدخل المتوقع، والرسائل | مقيد بـ `super_admin` |
-| `/api/admin/orders` | `GET` | سجل الطلبات المسجلة تلقائياً من أرقام الهواتف المصرية | مصرح للمسجلين |
-| `/api/admin/stats` | `GET` | إحصائيات المبيعات والأوردرات الأسبوعية والشهرية | مصرح للمسجلين |
-| `/static/js/widget.js` | `GET` | كود ويدجت الشات القابل للتضمين في أي موقع خارجي | متاح عام |
-
----
-
-## 🤖 مميزات الذكاء الاصطناعي والمجالات المدعومة
-
-- **الصيدليات (Pharmacies):**
-  - فحص توفر الدواء، وإذا كان ناقصاً (`out_of_stock`)، يقترح فوراً البديل المتاح بنفس المادة الفعالة وسعره (مثل: بنادول إكسترا ناقص ➡️ البديل أدول 500 ملغ).
-- **المطاعم (Restaurants):**
-  - محاكاة ربط نظام Foodics، عرض أطباق المنيو، مواعيد التوصيل، واستقبال العناوين والأرقام.
-- **متاجر الألعاب والبطاقات الرقمية (Gaming Stores):**
-  - كروت شحن PlayStation وSteam وXbox فوري أونلاين، والدفع عبر إنستاباي (InstaPay) وفودافون كاش مع استلام رقم العميل.
-- **الالتقاط التلقائي للأوردرات (Auto-Order Capture):**
-  - بمجرد كتابة العميل لرقم هاتفه المصري (010, 011, 012, 015) مع طلب الشراء، يتم تسجيل الأوردر تلقائياً في جدول `orders`.
-
----
-
-## 👥 حسابات الأدمن الافتراضية (Default Admin Accounts)
-
-- **البريد الإلكتروني:** `admin@tech.performance`
-- **كلمة المرور:** `Admin@123456`
-- **الدور:** `super_admin` (لوحة تحكم المنصة الكاملة)
-
----
-
-## 🧪 اختبار الـ Backend تلقائياً (Automated Testing)
-
-لتشغيل فحص شامل لجميع المسارات والتأكد من توافقها 100%:
-```bash
+```powershell
 .\.venv\Scripts\python.exe test_api.py
 ```
-سوف يقوم باختبار جميع الوظائف السبع تلقائياً وتأكيد نجاحها!
+
+### Test Suite Coverage:
+1. **Root & Healthcheck:** Confirms server availability and CORS headers.
+2. **Authentication Flow:** Tests super admin login and client registration with salted password hashing.
+3. **Onboarding Setup:** Creates a tenant profile and seeds realistic sector inventory.
+4. **Inventory Management:** Retrieves catalog items and verifies stock toggling (`in_stock` ↔ `out_of_stock`).
+5. **Spreadsheet Ingestion:** Generates an Excel workbook dynamically and verifies upload and header parsing.
+6. **Multi-Tenant AI Chat & Order Capture:**
+   - Tests out-of-stock substitute suggestion in Egyptian Arabic.
+   - Tests in-stock product confirmation and price quoting.
+   - Tests automated order capture when customer enters an Egyptian mobile number (`01012345678`).
+7. **Super Admin Dashboard:** Confirms tenant count, MRR calculation, and captured orders list.
+
+Expected Result:
+```text
+🎉 ALL TESTS PASSED! Backend is 100% verified and production ready!
+```
+
+---
+
+## 📡 REST API Endpoint Specifications
+
+These endpoints strictly match the frontend contracts in `D:\tech-performance-onboarding-v9`:
+
+| Endpoint | Method | Access | Description |
+|---|---|---|---|
+| `/api/auth/register` | `POST` | Public | Register new merchant (`email`, `password`). Admin emails receive `super_admin`. |
+| `/api/auth/login` | `POST` | Public | Authenticate user, verify salted hash, issue JWT token. Protected by rate limiting. |
+| `/api/auth/me` | `GET` | Bearer Token | Return authenticated user profile and associated tenant data. |
+| `/api/onboarding/setup` | `POST` | Bearer Token | Configure business name, industry category, bundle, and seed starter inventory. |
+| `/api/inventory` | `GET` | Bearer Token | List all catalog items strictly scoped to the requesting tenant. |
+| `/api/inventory/upload` | `POST` | Bearer Token | Upload Excel (.xlsx) or CSV spreadsheet to update stock and substitutes. |
+| `/api/inventory/toggle` | `POST` | Bearer Token | Toggle item availability between `in_stock` and `out_of_stock`. |
+| `/api/chat` | `POST` | Public / Widget | Multi-tenant AI conversational assistant with automatic Egyptian phone capture. |
+| `/api/chat/history` | `GET` | Bearer Token | Retrieve conversation logs for tenant audit and customer service reviews. |
+| `/api/admin/overview` | `GET` | Super Admin | Platform metrics: total tenants, message volumes, and estimated MRR. |
+| `/api/admin/orders` | `GET` | Authenticated | List captured customer orders (Admins see all; merchants see their own). |
+| `/api/admin/stats` | `GET` | Authenticated | Weekly & monthly sales, message statistics, and top customer inquiries. |
+| `/static/js/widget.js` | `GET` | Public | Serves the standalone embeddable chat widget script. |
+
+---
+
+## 👥 Default Platform Credentials
+
+Seed accounts automatically provisioned on initial database creation:
+
+- **Super Admin Account:**
+  - **Email:** `admin@tech.performance`
+  - **Password:** `Admin@123456`
+  - **Role:** `super_admin` (Full administrative platform access)
+
+---
+
+## 🔗 Connecting with Frontend (`tech-performance-onboarding-v9`)
+
+To switch the frontend from demo simulation mode to live backend mode:
+
+1. Open `D:\tech-performance-onboarding-v9\frontend\static\js\onboarding.js` and set:
+   ```javascript
+   const DEMO_MODE = false;
+   ```
+2. Open `D:\tech-performance-onboarding-v9\frontend\static\js\dashboard.js` and set:
+   ```javascript
+   const DEMO_MODE = false;
+   ```
+3. Open `D:\tech-performance-onboarding-v9\frontend\static\js\admin.js` and set:
+   ```javascript
+   const DEMO_MODE = false;
+   ```
+
+Both systems will communicate seamlessly over `http://localhost:8000`.
