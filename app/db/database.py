@@ -16,6 +16,25 @@ from app.core.config import settings
 from app.core.security import hash_password, encrypt_sensitive_data, decrypt_sensitive_data
 
 
+def _sync_supabase(table: str, data: Any):
+    """Safely syncs data record to Supabase PostgREST endpoint if credentials are provided."""
+    if not settings.SUPABASE_URL or not settings.SUPABASE_KEY:
+        return
+    try:
+        clean_url = str(settings.SUPABASE_URL).rstrip("/")
+        url = f"{clean_url}/rest/v1/{table}"
+        headers = {
+            "apikey": settings.SUPABASE_KEY,
+            "Authorization": f"Bearer {settings.SUPABASE_KEY}",
+            "Content-Type": "application/json",
+            "Prefer": "resolution=merge-duplicates"
+        }
+        payload = data if isinstance(data, list) else [data]
+        requests.post(url, headers=headers, json=payload, timeout=2.5)
+    except Exception:
+        pass
+
+
 def get_db_connection() -> sqlite3.Connection:
     """Returns a SQLite connection with row_factory as Row and foreign keys enabled."""
     conn = sqlite3.connect(str(settings.SQLITE_DB_PATH), check_same_thread=False)
@@ -136,6 +155,13 @@ def create_user(email: str, hashed_pass: str, role: str = "client", tenant_id: O
         )
         user_id = cursor.lastrowid
         conn.commit()
+        _sync_supabase("users", {
+            "email": clean_email,
+            "hashed_password": hashed_pass,
+            "role": role,
+            "tenant_id": tenant_id,
+            "created_at": now
+        })
         return {
             "id": user_id,
             "email": clean_email,
@@ -186,6 +212,15 @@ def create_or_update_tenant(
                 system_config = excluded.system_config;
         """, (tenant_id, name, category, system_type, bundle, encrypted_config_str, now))
         conn.commit()
+        _sync_supabase("tenants", {
+            "id": tenant_id,
+            "name": name,
+            "category": category,
+            "system_type": system_type,
+            "bundle": bundle,
+            "system_config": encrypted_config_str,
+            "created_at": now
+        })
     return {
         "id": tenant_id,
         "name": name,
@@ -302,6 +337,21 @@ def add_or_update_inventory_items(tenant_id: str, items: List[Dict[str, Any]]) -
             """, (tenant_id, name, price, stock_status, category, substitute, extra, now))
             count += 1
         conn.commit()
+        supabase_items = [
+            {
+                "tenant_id": tenant_id,
+                "name": str(it.get("name", "")).strip(),
+                "price": float(it["price"]) if it.get("price") is not None and str(it["price"]).strip() != "" else None,
+                "stock_status": it.get("stock_status", "in_stock"),
+                "category": it.get("category", ""),
+                "substitute": it.get("substitute", ""),
+                "extra": it.get("extra", ""),
+                "updated_at": now
+            }
+            for it in items if str(it.get("name", "")).strip()
+        ]
+        if supabase_items:
+            _sync_supabase("inventory", supabase_items)
     return count
 
 
@@ -325,7 +375,18 @@ def create_order(
             VALUES (?, ?, ?, ?, ?, ?, 'pending', ?)
         """, (tenant_id, customer_name, customer_phone, customer_address, items_summary, total_amount, now))
         conn.commit()
-        return cursor.lastrowid
+        order_id = cursor.lastrowid
+        _sync_supabase("orders", {
+            "tenant_id": tenant_id,
+            "customer_name": customer_name,
+            "customer_phone": customer_phone,
+            "customer_address": customer_address,
+            "items_summary": items_summary,
+            "total_amount": total_amount,
+            "status": "pending",
+            "created_at": now
+        })
+        return order_id
 
 
 def get_orders(tenant_id: Optional[str] = None, limit: int = 100) -> List[Dict[str, Any]]:
@@ -357,6 +418,13 @@ def log_chat_message(tenant_id: str, sender: str, message: str, intent: Optional
             (tenant_id, sender, message, intent, now)
         )
         conn.commit()
+        _sync_supabase("chat_logs", {
+            "tenant_id": tenant_id,
+            "sender": sender,
+            "message": message,
+            "detected_intent": intent,
+            "created_at": now
+        })
 
 
 def get_chat_count(tenant_id: Optional[str] = None) -> int:
