@@ -9,10 +9,13 @@ __pycache__/
 !.env.example
 
 # Database & Sensitive Data
-data/*.db
+data/*.db*
 data/*.sqlite3
 data/uploads/*
 !data/uploads/.gitkeep
+
+# Executables & Binaries
+*.exe
 
 # IDE & OS
 .idea/

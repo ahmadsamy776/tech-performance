@@ -6,6 +6,8 @@
 [![Security](https://img.shields.io/badge/Security-AES--256%20%7C%20PBKDF2-green.svg)](#-enterprise-security-specifications)
 [![Database](https://img.shields.io/badge/Database-SQLite%20(WAL)%20%7C%20Supabase-orange.svg)](#-visual-database-access)
 
+> 📖 **Looking for the Quick Server & Launch Guide? Check [HOW_TO_RUN.md](HOW_TO_RUN.md) for 1-click startup, public HTTPS link, and visual DB steps.**
+
 An enterprise-grade, multi-tenant AI customer support and conversational commerce backend engineered specifically for the Egyptian business ecosystem (Pharmacies, Restaurants with Foodics POS, Gaming & Gift Card stores with InstaPay/Vodafone Cash, and Retail).
 
 Built in **`D:\tech-performance-onboarding-v1-backend`** to plug directly into the frontend repository in **`D:\tech-performance-onboarding-v9`**.
